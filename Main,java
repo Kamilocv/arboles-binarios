@@ -1,0 +1,178 @@
+class Nodo {
+    int clave;
+    Nodo izquierda, derecha;
+
+    Nodo(int clave) {
+        this.clave = clave;
+        this.izquierda = this.derecha = null;
+    }
+}
+
+class ArbolBST {
+    Nodo raiz;
+
+    // Insertar clave en el árbol
+    public Nodo insertar(Nodo nodo, int clave) {
+        if (nodo == null) {
+            return new Nodo(clave);
+        }
+        if (clave < nodo.clave) {
+            nodo.izquierda = insertar(nodo.izquierda, clave);
+        } else {
+            nodo.derecha = insertar(nodo.derecha, clave);
+        }
+        return nodo;
+    }
+
+    public void insertar(int clave) {
+        raiz = insertar(raiz, clave);
+    }
+
+    // Buscar con recorrido mostrado
+    public boolean buscar(int clave) {
+        System.out.print("Recorrido búsqueda de " + clave + ": ");
+        Nodo actual = raiz;
+
+        while (actual != null) {
+            System.out.print(actual.clave + " → ");
+
+            if (clave == actual.clave) {
+                System.out.println("FIN (encontrado)");
+                return true;
+            } else if (clave < actual.clave) {
+                actual = actual.izquierda;
+            } else {
+                actual = actual.derecha;
+            }
+        }
+
+        System.out.println("FIN (no encontrado)");
+        return false;
+    }
+
+    // Mínimo (para eliminación)
+    private int minimo(Nodo nodo) {
+        while (nodo.izquierda != null) {
+            nodo = nodo.izquierda;
+        }
+        return nodo.clave;
+    }
+
+    // Eliminar nodo del BST
+    public Nodo eliminar(Nodo nodo, int clave) {
+        if (nodo == null) return null;
+
+        if (clave < nodo.clave) {
+            nodo.izquierda = eliminar(nodo.izquierda, clave);
+        }
+        else if (clave > nodo.clave) {
+            nodo.derecha = eliminar(nodo.derecha, clave);
+        }
+        else {
+            // Caso 1: sin hijos
+            if (nodo.izquierda == null && nodo.derecha == null)
+                return null;
+
+            // Caso 2: un hijo
+            else if (nodo.izquierda == null)
+                return nodo.derecha;
+            else if (nodo.derecha == null)
+                return nodo.izquierda;
+
+            // Caso 3: dos hijos → sucesor (mínimo del subárbol derecho)
+            int sucesor = minimo(nodo.derecha);
+            nodo.clave = sucesor;
+            nodo.derecha = eliminar(nodo.derecha, sucesor);
+        }
+        return nodo;
+    }
+
+    public void eliminar(int clave) {
+        raiz = eliminar(raiz, clave);
+    }
+
+    // Mostrar en orden
+    public void inOrden(Nodo nodo) {
+        if (nodo != null) {
+            inOrden(nodo.izquierda);
+            System.out.print(nodo.clave + " ");
+            inOrden(nodo.derecha);
+        }
+    }
+
+    public void mostrarInOrden() {
+        inOrden(raiz);
+        System.out.println();
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+
+        // ---------------- ÁRBOL A ----------------
+        int[] A = {10, 43, 24, -10, 54, 0, 23, 82, 43};
+        ArbolBST arbolA = new ArbolBST();
+        for (int x : A) arbolA.insertar(x);
+
+        System.out.println("Árbol A (inorden):");
+        arbolA.mostrarInOrden();
+
+        // Búsquedas
+        arbolA.buscar(22);
+        arbolA.buscar(0);
+        arbolA.buscar(24);
+        arbolA.buscar(23);
+
+        // Adiciones
+        int[] addA = {-5, -3, 22, 44};
+        for (int x : addA) arbolA.insertar(x);
+
+        System.out.println("\nÁrbol A después de insertar nuevos valores:");
+        arbolA.mostrarInOrden();
+
+        // Eliminaciones
+        int[] delA = {10, 54, 82};
+        for (int x : delA) arbolA.eliminar(x);
+
+        System.out.println("\nÁrbol A después de eliminar {10, 54, 82}:");
+        arbolA.mostrarInOrden();
+
+
+        // ---------------- ÁRBOL B ----------------
+        int[] B = {32, 67, 43, 25, 52, 56, 78, 64, 23, 67};
+        ArbolBST arbolB = new ArbolBST();
+        for (int x : B) arbolB.insertar(x);
+
+        System.out.println("\nÁrbol B (inorden):");
+        arbolB.mostrarInOrden();
+
+        arbolB.buscar(23);
+        arbolB.buscar(24);
+        arbolB.buscar(25);
+
+        int[] addB = {24, 26, 27};
+        for (int x : addB) arbolB.insertar(x);
+
+        System.out.println("\nÁrbol B después de insertar nuevos valores:");
+        arbolB.mostrarInOrden();
+
+
+        // ---------------- ÁRBOL C (con letras ASCII) ----------------
+        char[] C = {'A','Y','E','F','G','X','W','U','Z','R','B'};
+        ArbolBST arbolC = new ArbolBST();
+        for (char c : C) arbolC.insertar((int)c);
+
+        System.out.println("\nÁrbol C (inorden en ASCII):");
+        arbolC.mostrarInOrden();
+
+        arbolC.buscar('U');
+        arbolC.buscar('V');
+        arbolC.buscar('W');
+
+        char[] addC = {'L','M','N','O'};
+        for (char c : addC) arbolC.insertar((int)c);
+
+        System.out.println("\nÁrbol C después de insertar nuevos valores:");
+        arbolC.mostrarInOrden();
+    }
+}
